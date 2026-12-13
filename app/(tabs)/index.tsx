@@ -2,7 +2,7 @@
  * Score dashboard: the number, what moves it, and where to act next.
  */
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
 import { useRouter } from "expo-router";
 import { LinearGradient } from "expo-linear-gradient";
@@ -14,6 +14,7 @@ import { FactorList, ScoreTrend } from "@/components/score";
 import { SharePanel } from "@/components/ShareCard";
 import { useActivePet, useFoodRating, useFoods, usePetScore, useRecordSnapshot, useSnapshots } from "@/hooks/useData";
 import { buildShareCard } from "@/lib/share";
+import { track } from "@/lib/analytics";
 import { useAuthStore } from "@/stores";
 import { getBreed } from "@/shared/constants/breeds";
 import { ageYears } from "@/shared/nutrition/energy";
@@ -34,6 +35,13 @@ export default function Dashboard() {
 
   const food = pet?.primaryFoodId ? byId.get(pet.primaryFoodId) : undefined;
   const rating = useFoodRating(food, pet);
+  const hasScore = !!score;
+
+  useEffect(() => {
+    if (pet?.id && hasScore) track("score_viewed", { species: pet.species });
+    // Once per pet per visit to this screen, not on every Score recompute.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pet?.id, hasScore]);
 
   if (!pet) return null;
   if (isLoading || !score) return <Loading />;

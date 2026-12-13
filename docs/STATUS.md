@@ -24,6 +24,12 @@
 
 - The account path (`lib/repo/supabase.ts`, sign-up, guest-to-account move) has not been run against a live Supabase project. It typechecks and the schema it targets is tested, but it needs a pass with real project keys.
 
+## Beta instrumentation (2026-12-13)
+
+- Anonymous analytics to PostHog over its HTTP API (`lib/analytics.ts`), off unless `EXPO_PUBLIC_POSTHOG_KEY` is set. Events: `session_start` (with `visit_number`, `days_since_first_visit`), `$pageview`, `onboarding_completed`, `score_viewed`, `food_viewed`, `food_label_rated`, `meal_logged`, `care_logged`, `weigh_in_logged`, `score_shared`, `feedback_submitted`.
+- Beta bar on every page dates the label data and links to a feedback form.
+- Beta test: of the first 50 owners, do at least 10 come back within two weeks?
+
 ## Known gaps
 
 | Gap | Why it matters |
@@ -36,7 +42,6 @@
 | 38 breeds | Others fall back to the mixed-breed profile. |
 | Weights are not fitted to outcomes | They are evidence-informed judgement. Calibrating them needs outcome data. |
 | Native apps | The code is Expo, so iOS and Android can follow, but local storage and auth session storage are browser-only today. |
-| No analytics | Nothing measures the funnel yet. |
 | Password reset | The email is sent, but there is no "set new password" screen for the return link. |
 
 ## Next
@@ -44,4 +49,3 @@
 1. Run the account path against a Supabase project and fix what turns up.
 2. A refresh and review process for the catalog, then widen it (puppy, kitten, senior, large-breed lines).
 3. Server-rendered share page with a per-pet preview image.
-4. Analytics on the onboarding and share funnel.

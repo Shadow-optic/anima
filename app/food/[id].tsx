@@ -2,6 +2,7 @@
  * Food detail: the full rating, the fit for the active pet, and the label facts.
  */
 
+import { useEffect } from "react";
 import { StyleSheet, Text, View } from "react-native";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { theme } from "@/config/theme";
@@ -11,6 +12,7 @@ import { useActivePet, useFoodRating, useFoods, usePetScore, useUpdatePet } from
 import { dailyCostUsd, dailyPortionGrams } from "@/shared/food/rating";
 import { BRAND_FACTS } from "@/shared/food/real";
 import { FOOD_DISCLAIMER } from "@/shared/score/evidence";
+import { track } from "@/lib/analytics";
 
 const c = theme.colors;
 
@@ -37,6 +39,12 @@ export default function FoodDetail() {
   const updatePet = useUpdatePet();
   const food = typeof id === "string" ? byId.get(id) : undefined;
   const rating = useFoodRating(food, pet);
+  const grade = rating?.grade;
+
+  useEffect(() => {
+    if (food?.id && grade) track("food_viewed", { food_id: food.id, grade });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [food?.id, grade]);
 
   const back = () => (router.canGoBack() ? router.back() : router.replace(pet ? "/(tabs)/shop" : "/"));
 
