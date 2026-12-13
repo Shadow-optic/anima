@@ -9,6 +9,7 @@ import { getGradeColor, getScoreColor, getScoreLabel, theme } from "@/config/the
 import { Bar, Button } from "@/components/ui";
 import { FACTOR_LABELS } from "@/shared/score/longevity";
 import { FACTOR_ORDER, type ShareCard } from "@/shared/share/card";
+import { track } from "@/lib/analytics";
 import { copyText, downloadBlob, nativeShare, renderShareImage, shareText, shareUrl } from "@/lib/share";
 
 const c = theme.colors;
@@ -77,14 +78,14 @@ export function SharePanel({ card }: { card: ShareCard }) {
             variant="accent"
             loading={busy}
             onPress={() =>
-              run(async () => ((await nativeShare(card, await renderShareImage(card))) ? "Shared." : "Sharing was cancelled."))
+              run(async () => ((await nativeShare(card, await renderShareImage(card))) ? (track("score_shared", { method: "native" }), "Shared.") : "Sharing was cancelled."))
             }
           />
         ) : null}
         <Button
           title="Copy link"
           variant={canNativeShare ? "secondary" : "accent"}
-          onPress={() => run(async () => ((await copyText(shareUrl(card))) ? "Link copied." : "Could not copy. Select the link below instead."))}
+          onPress={() => run(async () => ((await copyText(shareUrl(card))) ? (track("score_shared", { method: "link" }), "Link copied.") : "Could not copy. Select the link below instead."))}
         />
         {web ? (
           <Button
@@ -95,6 +96,7 @@ export function SharePanel({ card }: { card: ShareCard }) {
                 const blob = await renderShareImage(card);
                 if (!blob) return "Could not create the image in this browser.";
                 downloadBlob(blob, `${card.name.replace(/[^a-z0-9]+/gi, "-").toLowerCase() || "pet"}-longevity-score.png`);
+                track("score_shared", { method: "image" });
                 return "Image downloaded.";
               })
             }

@@ -9,6 +9,7 @@
 import { useEffect, useMemo } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { getRepo } from "@/lib/repo";
+import { track } from "@/lib/analytics";
 import { useAuthStore, usePetStore } from "@/stores";
 import { REAL_CATALOG } from "@/shared/food/real";
 import { rateFood, type FoodRating } from "@/shared/food/rating";
@@ -82,8 +83,10 @@ export function useCreatePet() {
       return created;
     },
     onSuccess: (pet) => {
+      const before = qc.getQueryData<Pet[]>(keys.pets(scope)) ?? [];
       qc.setQueryData<Pet[]>(keys.pets(scope), (old) => [...(old ?? []), pet]);
       setActivePetId(pet.id);
+      track("onboarding_completed", { species: pet.species, first_pet: before.length === 0 });
     },
   });
 }
@@ -131,6 +134,7 @@ export function useAddCustomFood() {
     mutationFn: (food: Omit<FoodProduct, "id">) => repo.addCustomFood(food),
     onSuccess: (food) => {
       qc.setQueryData<FoodProduct[]>(keys.foods(scope), (old) => [...(old ?? []), food]);
+      track("food_label_rated");
     },
   });
 }
@@ -158,6 +162,7 @@ export function useLogMeal() {
     mutationFn: (meal: NewMealLog) => repo.addMeal(meal),
     onSuccess: (meal) => {
       qc.setQueryData<MealLog[]>(keys.meals(scope, meal.petId), (old) => [meal, ...(old ?? [])]);
+      track("meal_logged");
     },
   });
 }
@@ -193,6 +198,7 @@ export function useAddCare() {
       qc.setQueryData<CareEvent[]>(keys.care(scope, event.petId), (old) =>
         [event, ...(old ?? [])].sort((a, b) => b.date.localeCompare(a.date))
       );
+      track("care_logged", { kind: event.kind });
     },
   });
 }
@@ -234,6 +240,7 @@ export function useAddWeighIn() {
     onSuccess: ({ all, pet }, w) => {
       qc.setQueryData<WeighIn[]>(keys.weighIns(scope, w.petId), all);
       if (pet) qc.setQueryData<Pet[]>(keys.pets(scope), (old) => (old ?? []).map((p) => (p.id === pet.id ? pet : p)));
+      track("weigh_in_logged", { count: all.length });
     },
   });
 }

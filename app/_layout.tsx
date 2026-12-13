@@ -6,13 +6,16 @@
  */
 
 import { useEffect } from "react";
-import { Stack } from "expo-router";
+import { View } from "react-native";
+import { Stack, usePathname } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { supabase } from "@/config/supabase";
 import { theme } from "@/config/theme";
 import { moveGuestDataToAccount } from "@/lib/repo";
 import { useAuthStore } from "@/stores";
+import { startSession, track } from "@/lib/analytics";
+import { BetaBar } from "@/components/BetaBar";
 
 const queryClient = new QueryClient({
   defaultOptions: { queries: { retry: 1, staleTime: 60_000, refetchOnWindowFocus: false } },
@@ -21,6 +24,15 @@ const queryClient = new QueryClient({
 export default function RootLayout() {
   const setAccount = useAuthStore((s) => s.setAccount);
   const setGuest = useAuthStore((s) => s.setGuest);
+  const pathname = usePathname();
+
+  useEffect(() => {
+    startSession();
+  }, []);
+
+  useEffect(() => {
+    track("$pageview", { path: pathname });
+  }, [pathname]);
 
   useEffect(() => {
     if (!supabase) {
@@ -49,7 +61,10 @@ export default function RootLayout() {
   return (
     <QueryClientProvider client={queryClient}>
       <StatusBar style="light" />
-      <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: theme.colors.background }, animation: "fade" }} />
+      <View style={{ flex: 1, backgroundColor: theme.colors.background }}>
+        <BetaBar />
+        <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: theme.colors.background }, animation: "fade" }} />
+      </View>
     </QueryClientProvider>
   );
 }

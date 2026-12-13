@@ -31,6 +31,10 @@ npm run build:web  # static site in dist/
 
 With no configuration the site runs in **guest mode**: everything is saved in the visitor's browser.
 
+## Beta analytics and feedback
+
+Set `EXPO_PUBLIC_POSTHOG_KEY` (a PostHog project key) to send anonymous usage events; leave it unset to send nothing. Feedback from the beta bar goes to PostHog as `feedback_submitted`, or to `EXPO_PUBLIC_FEEDBACK_EMAIL` when analytics is off. Event list and the beta test are in `docs/STATUS.md`.
+
 ## Accounts and saved data (Supabase)
 
 Supabase is the only backend.
